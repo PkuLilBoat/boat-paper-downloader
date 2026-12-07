@@ -1,5 +1,37 @@
 {
   "schema_version": 1,
+  "oa_sources": [
+    {
+      "key": "unpaywall",
+      "label": "Unpaywall",
+      "strategy_type": "legal_oa_api",
+      "priority": 1
+    },
+    {
+      "key": "semantic_scholar",
+      "label": "Semantic Scholar",
+      "strategy_type": "legal_oa_api",
+      "priority": 2
+    },
+    {
+      "key": "arxiv",
+      "label": "arXiv",
+      "strategy_type": "preprint_direct_pdf",
+      "priority": 3
+    },
+    {
+      "key": "pubmed_central",
+      "label": "PubMed Central",
+      "strategy_type": "repository_pdf",
+      "priority": 4
+    },
+    {
+      "key": "biorxiv_medrxiv",
+      "label": "bioRxiv / medRxiv",
+      "strategy_type": "preprint_direct_pdf",
+      "priority": 5
+    }
+  ],
   "site_families": [
     {
       "key": "annualreviews",
@@ -10,7 +42,11 @@
       "detection_patterns": [
         "annualreviews\\.org"
       ],
-      "playwright_handler": "annualreviews"
+      "playwright_handler": "annualreviews",
+      "strategy_category": "dedicated_post_form_handler",
+      "strategy_type": "post_form_pdf",
+      "validation_status": "requires_local_validation",
+      "notes": "Use DOI-first navigation, then resolve the PDF POST form action."
     },
     {
       "key": "elsevier",
@@ -21,7 +57,11 @@
       "detection_patterns": [
         "sciencedirect\\.com"
       ],
-      "playwright_handler": "elsevier"
+      "playwright_handler": "elsevier",
+      "strategy_category": "dedicated_button_handler",
+      "strategy_type": "download_button_or_authenticated_request",
+      "validation_status": "requires_local_validation",
+      "notes": "Use the native download control or authenticated request; challenges may require authorized user interaction."
     },
     {
       "key": "springer",
@@ -33,7 +73,11 @@
         "link\\.springer\\.com"
       ],
       "http_handler": "springer",
-      "playwright_handler": "springer"
+      "playwright_handler": "springer",
+      "strategy_category": "deterministic_direct_pdf",
+      "strategy_type": "templated_pdf_url",
+      "validation_status": "requires_local_validation",
+      "notes": "Construct /content/pdf/{encoded_doi}.pdf."
     },
     {
       "key": "wiley",
@@ -45,7 +89,11 @@
         "onlinelibrary\\.wiley\\.com"
       ],
       "http_handler": "wiley",
-      "playwright_handler": "wiley"
+      "playwright_handler": "wiley",
+      "strategy_category": "direct_then_rendered_scan",
+      "strategy_type": "templated_pdf_url_plus_page_scan",
+      "validation_status": "requires_local_validation",
+      "notes": "Try /doi/pdfdirect first, then /doi/pdf, then rendered-page PDF controls."
     },
     {
       "key": "apa_psycnet",
@@ -59,7 +107,11 @@
         "psycnet\\.apa\\.org"
       ],
       "http_handler": "apa_psycnet",
-      "playwright_handler": "apa_psycnet"
+      "playwright_handler": "apa_psycnet",
+      "strategy_category": "institutional_access_flow",
+      "strategy_type": "get_access_then_fulltext_pdf",
+      "validation_status": "requires_local_validation",
+      "notes": "Use institutional access flow, then fetch authenticated /fulltext PDF."
     },
     {
       "key": "atypon",
@@ -71,7 +123,11 @@
         "pubs\\.apa\\.org"
       ],
       "http_handler": "atypon",
-      "playwright_handler": "atypon"
+      "playwright_handler": "atypon",
+      "strategy_category": "templated_route_family",
+      "strategy_type": "doi_pdf_epdf_pdfplus_variants",
+      "validation_status": "requires_local_validation",
+      "notes": "Replace /doi/abs style routes with /doi/pdf, /doi/epdf, or /doi/pdfplus."
     },
     {
       "key": "tandf",
@@ -83,7 +139,11 @@
         "tandfonline\\.com"
       ],
       "http_handler": "tandf",
-      "playwright_handler": "tandf"
+      "playwright_handler": "tandf",
+      "strategy_category": "deterministic_direct_pdf",
+      "strategy_type": "templated_pdf_url",
+      "validation_status": "requires_local_validation",
+      "notes": "Construct /doi/pdf/{doi}; current blocker is Cloudflare challenge."
     },
     {
       "key": "sage",
@@ -95,7 +155,11 @@
         "journals\\.sagepub\\.com"
       ],
       "http_handler": "sage",
-      "playwright_handler": "sage"
+      "playwright_handler": "sage",
+      "strategy_category": "deterministic_direct_pdf",
+      "strategy_type": "templated_pdf_url",
+      "validation_status": "requires_local_validation",
+      "notes": "Use native SAGE handler only for journals.sagepub.com."
     },
     {
       "key": "sage_cnpereading",
@@ -105,7 +169,11 @@
       ],
       "detection_patterns": [
         "sage\\.cnpereading\\.com"
-      ]
+      ],
+      "strategy_category": "generic_mirror_fallback",
+      "strategy_type": "generic_html_extraction",
+      "validation_status": "requires_local_validation",
+      "notes": "Keep mirror traffic on generic extraction instead of forcing native SAGE rules."
     },
     {
       "key": "cambridge",
@@ -116,7 +184,11 @@
       "detection_patterns": [
         "cambridge\\.org"
       ],
-      "playwright_handler": "cambridge"
+      "playwright_handler": "cambridge",
+      "strategy_category": "rendered_page_scan",
+      "strategy_type": "pdf_link_scan",
+      "validation_status": "requires_local_validation",
+      "notes": "Scan the rendered page for /pdf or .pdf links."
     },
     {
       "key": "oxford",
@@ -127,7 +199,11 @@
       "detection_patterns": [
         "academic\\.oup\\.com"
       ],
-      "playwright_handler": "oxford"
+      "playwright_handler": "oxford",
+      "strategy_category": "rendered_page_scan",
+      "strategy_type": "pdf_link_scan",
+      "validation_status": "requires_local_validation",
+      "notes": "Scan rendered article page for /pdf/ links."
     },
     {
       "key": "cnki",
@@ -137,7 +213,11 @@
       ],
       "detection_patterns": [
         "cnki\\.net"
-      ]
+      ],
+      "strategy_category": "browser_assisted_manual_download",
+      "strategy_type": "prefer_pdf_then_archive",
+      "validation_status": "requires_local_validation",
+      "notes": "Open detail page, prefer #pdfDown, fall back to CAJ only when user explicitly wants it."
     },
     {
       "key": "open_generic",
@@ -153,7 +233,11 @@
         "frontiersin\\.org",
         "springeropen\\.com",
         "biomedcentral\\.com"
-      ]
+      ],
+      "strategy_category": "generic_html_or_direct_pdf",
+      "strategy_type": "citation_pdf_url_or_oa_pdf",
+      "validation_status": "requires_local_validation",
+      "notes": "Usually satisfied by OA stage or generic HTML extraction."
     }
   ]
 }

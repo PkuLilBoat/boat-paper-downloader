@@ -84,8 +84,25 @@ PDF 获取与 Markdown 转换分别记录结果。PDF 已下载不代表转换�
 - 默认文献库路径为 `~/Documents/PAPER/Papers`。整理工具支持的 `--library-dir` / `--destination-dir` 参数以对应脚本 `--help` 为准；运行整理、移动或去重前先查看实际目标，支持预演的命令先用 `--dry-run`。
 - PDF 下载不会自动把文件搬进正式文献库；`--organize-after-download` 才开启该交接。
 - 个人 Obsidian Rule 文件与 Skill 管理台账不随仓库发布；使用者应采用自己的命名、分类和来源规则。
-- 保留内置 HTTP / 浏览器下载处理器；不包含本地完整版的跨任务站点记忆、历史学习排序、逐站点经验手册及历史验收台账。结果中的 `strategy_attempts` 仅用于本次排障，不会训练或改变后续任务的路线顺序。
+- 现已用完整版替换本仓库此前的精简发行：包含跨任务站点记忆、复核后的 HTTP 路线排序、逐站点笔记生成及通用策略手册。每次安装从空的个人账本开始，不携带作者的原始任务历史。
+- 协调者 CLI 自动写入 `logs/site-strategy-events.jsonl` 并生成 `docs/sites/` 下的主机策略页；worker 和 Python API 调用者的清单需要协调者显式导入。账本、证据和生成的主机页留在本机；受版本管理的初始索引运行后可能变成个人生成索引，分享 fork 前应审阅 Git 变更。
+- 策略事件会移除 URL 中的账号、查询参数和片段，并使用字段白名单；原因说明、证据文件等自由文本仍不能放入秘密。凭据、浏览器状态、本机私有配置及作者的个人下载历史不随发行物发布。
 - PDF 获取成功仍需核对身份、版本与全文完整性，之后才能正式入库；具体操作见 Skill 验收流程。
+
+## 站点记忆如何生效
+
+续做前读取[策略手册](docs/site-strategy-playbook.md)和[主机索引](docs/sites/INDEX.md)。PDF 落盘只记录 `candidate`；只有实际完成身份、版本与全文完整性复核，并提供证据文件和当前 PDF 的 SHA-256，才能记录 `verified`。脚本检查字段、证据文件及哈希，不会自行判断人工复核内容是否属实。
+
+后续 HTTP 出版商请求会重新读取账本：同一主机、同一访问环境下至少两个不同 DOI 的有效复核，才给已有方法增加权重；错文或不完整的 `rejected` 记录降低权重。排序只调整该主机原有候选位置，保留所有回退。单次成功、未复核下载和只有落地页的记录都不能提升路线。这是基于证据的排序，不是模型训练；不会执行 Markdown，也不会自动改变浏览器处理器或 OA 数据源顺序，后两者由 Agent 读取经验后决定下一次受支持尝试。
+
+```bash
+python scripts/site_strategy_registry.py ingest-results ./runs/worker-1.json
+python scripts/site_strategy_registry.py record ./runs/observation.json
+```
+
+每份 worker/API 清单须在协调者回退前导入；不变的清单重复导入不会重复追加事件。复核 JSON 格式和独立账本参数见策略手册。
+
+完整版也恢复了 `scripts/update_p0_metadata.py`：先核对标题与 DOI，默认预演，写入时备份。PyYAML 已列入依赖；可使用保存的 `s2` 响应，或自行安装兼容 `s2` 命令。不依赖作者的私人 Obsidian 路径，详见 [P0 元数据流程](docs/p0-metadata.md)。
 
 ## 文档
 
@@ -93,6 +110,8 @@ PDF 获取与 Markdown 转换分别记录结果。PDF 已下载不代表转换�
 - [机构登录配置](docs/institutional-login-automation.md)
 - [知网下载衔接](docs/cnki-download-integration.md)
 - [下载流程与验收](docs/technical-background.md)
+- [站点记忆与通用策略](docs/site-strategy-playbook.md)
+- [经核对的书目元数据](docs/p0-metadata.md)
 - [文献库组织](docs/library-organization.md)
 - [Markdown 翻译](docs/markdown-translation.md)
 
@@ -108,9 +127,7 @@ python -m unittest discover -s tests -v
 
 ## 发布说明
 
-此公开副本从当前源码整理，使用全新 Git 历史，排除了原仓库中的浏览器 profile、凭据文件、日志、数据库和个人项目复盘。它与作者本机的运行 Skill 分开维护。
-
-当前文件树同时移除了早期站点操作手册和历史验收表；较早的公开提交仍可能含有这些文档，本次没有重写已发布的 Git 历史。公开源码仍包含内置处理器，未做加密或付费激活。
+本次以本机完整实现的机制更新同一公开仓库，采用通用路径与可公开的出版社策略。作者的运行账本、生成的逐站点个人历史、浏览器 profile、凭据、数据库及私人笔记不打包；使用者在自己的电脑上积累自己的记忆。不需要付费激活，也不重写已发布 Git 历史。
 
 ## 许可证与第三方来源
 

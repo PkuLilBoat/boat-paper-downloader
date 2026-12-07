@@ -20,6 +20,11 @@ from urllib.parse import unquote, urljoin
 from playwright.async_api import Error, TimeoutError, async_playwright
 
 try:
+    from site_strategy_registry import ingest_results
+except ImportError:  # pragma: no cover
+    from .site_strategy_registry import ingest_results
+
+try:
     from rename_papers import DEFAULT_LIBRARY_DIR, merge_metadata, normalize_finder_tags, normalize_keywords, organize_pdf
 except ImportError:  # pragma: no cover - direct script fallback
     from .rename_papers import DEFAULT_LIBRARY_DIR, merge_metadata, normalize_finder_tags, normalize_keywords, organize_pdf  # type: ignore
@@ -967,6 +972,18 @@ def main() -> int:
     results = asyncio.run(download_papers(args.dois, args.output_dir, config))
     if args.result_json:
         write_results_manifest(args.result_json, results)
+    strategy_recording_failed = False
+    if not args.worker_mode:
+        # Workers publish traces only. The single coordinator owns shared Markdown/ledger writes.
+        strategy_manifest = Path(args.result_json) if args.result_json else Path(__file__).resolve().parents[1] / "logs" / f"strategy_{uuid.uuid4().hex}.json"
+        if not args.result_json:
+            write_results_manifest(strategy_manifest, results)
+        try:
+            count = ingest_results(strategy_manifest)
+            print(f"  [STRATEGY] Recorded {count} route observations; identity review still required.")
+        except (ValueError, OSError, KeyError) as exc:
+            strategy_recording_failed = True
+            print(f"  [STRATEGY] Recording needs coordinator repair: {exc}; source manifest preserved at {strategy_manifest}")
 
     print("\n" + "=" * 50)
     print("SUMMARY")
@@ -983,7 +1000,7 @@ def main() -> int:
         else:
             status = "FAILED"
         print(f"  [{status}] {item['doi']} ({item.get('method', '-')})")
-    return results_exit_code(results, worker_mode=bool(args.worker_mode))
+    return 2 if strategy_recording_failed else results_exit_code(results, worker_mode=bool(args.worker_mode))
 
 
 if __name__ == "__main__":

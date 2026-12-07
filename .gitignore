@@ -1,8 +1,7 @@
 # Local runtime state and downloads
-# Private edition's learned site manuals must not enter this distribution.
-docs/sites/
-docs/site-strategy-playbook.md
-docs/site-validation-matrix.md
+# Ship the empty strategy index; learned user histories remain local.
+docs/sites/*
+!docs/sites/INDEX.md
 browser_profile/
 logs/
 runs/

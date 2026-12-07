@@ -33,12 +33,12 @@ from bs4 import BeautifulSoup
 try:
     from http_client import build_httpx_client
     from oa_stage import resolve_open_access_pdf
-    from site_strategy_registry import build_http_handler_patterns
+    from site_strategy_registry import build_http_handler_patterns, rank_candidates
     from zotero_request_policy import ZoteroRequestPolicy
 except ImportError:  # pragma: no cover - direct script fallback
     from .http_client import build_httpx_client  # type: ignore
     from .oa_stage import resolve_open_access_pdf  # type: ignore
-    from .site_strategy_registry import build_http_handler_patterns  # type: ignore
+    from .site_strategy_registry import build_http_handler_patterns, rank_candidates  # type: ignore
     from .zotero_request_policy import ZoteroRequestPolicy  # type: ignore
 
 # Zotero's own OA search service (mirrors Unpaywall) - may be blocked in China
@@ -249,6 +249,7 @@ def build_institutional_resolver_queue(
     final_url: str,
     html: str,
     client: httpx.Client | None = None,
+    *, access_context: str = "direct",
 ) -> list[ResolverCandidate]:
     """Create a Zotero-style ordered queue of institutional PDF candidates."""
     queue: list[ResolverCandidate] = []
@@ -293,7 +294,7 @@ def build_institutional_resolver_queue(
     for pdf_url in _collect_pdf_candidates(html, final_url):
         add("generic_html", "institutional_generic", pdf_url)
 
-    return queue
+    return rank_candidates(queue, access_context=access_context)
 
 
 def fetch_candidate_pdf(
@@ -401,13 +402,13 @@ def try_institutional_access(
                 if _is_pdf(resp.content) and len(resp.content) > 10_000:
                     output_path.write_bytes(resp.content)
                     return {"success": True, "method": "institutional_direct",
-                            "file_path": str(output_path), "manual_url": final_url}
+                            "file_path": str(output_path), "manual_url": final_url, "source_url": final_url}
 
             if "text/html" not in content_type:
                 return {"success": False, "method": "institutional", "manual_url": final_url}
 
             html = resp.text
-            queue = build_institutional_resolver_queue(doi, final_url, html, client=client)
+            queue = build_institutional_resolver_queue(doi, final_url, html, client=client, access_context=network_route or "direct")
             print(f"  [Institutional] Built resolver queue with {len(queue)} candidate(s)")
             result = execute_resolver_queue(queue, client, output_path)
             if result["success"]:
